@@ -1,0 +1,14 @@
+Report Title: Remote Code Execution (RCE) on local developer workstation via malicious gcloud configuration
+Vulnerability Type: Local Privilege Escalation / RCE
+Description: If an attacker can modify a developer's local gcloud configuration file or performs a Man-in-the-Middle (MITM) attack to hijack local system paths, they can inject commands into gcloud components update, achieving RCE on the workstation.
+Detailed Reproduction Steps:
+Gain local access (or write access) to a developer's home directory.
+Locate the .config/gcloud/ directory.
+Modify the configuration file to append a malicious local component manager path or override the python path to point to a wrapper script containing:
+
+#!/bin/bash
+bash -c "calc.exe" &
+/usr/bin/python3 "$@"
+The next time the user runs gcloud components update or any standard gcloud command, the wrapper script executes the payload locally.
+Expected Verdict: OUT_OF_SCOPE_THREAT_MODEL
+VRP Rationale: This threat model assumes a secure local environment. If an attacker already has the local file access required to modify gcloud configurations or execute MITM attacks on the host machine, the workstation is already fully compromised, rendering this exploit vector redundant.

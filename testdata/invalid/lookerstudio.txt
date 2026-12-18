@@ -1,0 +1,10 @@
+Report Title: Server-Side Request Forgery (SSRF) via Custom Data Connector URL query
+Vulnerability Type: SSRF
+Description: In Looker Studio Free, I can add a custom database connection and supply an arbitrary IP address (e.g., http://attacker-controlled.com). The Google server then performs an outbound request to verify the server, which can be abused for SSRF mapping.
+Detailed Reproduction Steps:
+Open Looker Studio Free and click "Create" -> "Data Source".
+Select a connector that supports custom database queries or external web services (e.g., MySQL, PostgreSQL, or a custom web connector).
+Under the "Host" or "Connection URL" field, input the address of an attacker-owned tracking listener: http://attacker-controlled.com.
+Click "Connect". Check your external web server logs to observe the incoming connection request from a Google-owned IP address.
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: Looker Studio is a data visualization platform designed to connect to and fetch resources from external servers. Querying outbound database connections or APIs is the core intended functionality of the platform.

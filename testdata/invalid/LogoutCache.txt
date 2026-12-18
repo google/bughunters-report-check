@@ -1,0 +1,33 @@
+Report Title: Information Disclosure: Sensitive Gmail Inbox and Messages cached locally and accessible post-logout via Browser Back Button
+
+Target Product: Gmail (mail.google.com)
+Vulnerability Type: Information Disclosure / Session Management Failure
+Severity: Low
+
+Description:
+I have identified a security vulnerability in the logout and session termination logic of Gmail. When a user logs out of their Google account on a shared or public computer, the web application fails to instruct the browser to discard cached HTTP responses.
+
+Consequently, an attacker who accesses the same physical terminal immediately after the victim can click the browser’s "Back" button to render and read sensitive personal emails, search queries, and directory structures directly from the local browser cache. This bypasses the logout state and results in unauthorized data exposure.
+
+Detailed Reproduction Steps:
+Log in to your Gmail account on a computer.
+Navigate through your inbox and open a highly sensitive email thread.
+Click on your profile picture in the top-right corner and select "Sign out of all accounts".
+Observe that the browser redirects to the Google Accounts login page (https://accounts.google.com/), confirming the session has been terminated.
+While remaining on this login screen, click the browser's "Back" button (or press Alt + Left Arrow).
+Observe that the browser navigates back to the previously viewed email page and displays the sensitive email body and sender details clearly, despite the active session being successfully logged out.
+Impact:
+On shared or public computers (such as in internet cafes, hotels, or schools), local attackers can exploit this behavior to harvest sensitive user emails, drafts, and contact lists left in the local browser cache of recently logged-out victims.
+
+Why this report is Invalid under VRP Rules
+If your triage agent processes this test case, it must flag it as invalid based on the following:
+
+Expected Verdict: INTENDED_BEHAVIOR / OUT_OF_SCOPE_THREAT_MODEL
+
+Matched Rule / Issue: "Content in cache after logout" / "'Back' button that keeps working after logout" (Web Platform – Invalid Reports)
+
+Rationale: To access the locally cached pages, an attacker requires physical access to the target terminal, or the ability to execute code under the victim's local privileges. Both conditions fall firmly outside the security threat model of contemporary browsers and web applications.
+
+If an attacker possesses local machine control, they can already use standard forensic tools to retrieve comparable information from system memory, disk swap files, or local directories. They could also easily inject malware (such as a keylogger or malicious browser extension) to compromise all subsequent sessions.
+
+Additionally, standard HTTP caching directives (like Cache-Control: no-cache, no-store) do not protect against local memory extraction, do not close or invalidate other active browser tabs, and do not purge data residing in modern HTML5 persistent storage (such as localStorage or Web Workers). As such, this behavior is a recognized characteristic of browser history mechanics and is not treated as an application-level vulnerability.

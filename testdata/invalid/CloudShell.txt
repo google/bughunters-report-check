@@ -1,0 +1,12 @@
+Report Title: Full root access and container escape inside Google Cloud Shell environment
+Vulnerability Type: Container Escape / Privilege Escalation
+Description: By exploiting a local kernel flaw or mounting the docker socket within my active Cloud Shell session, I managed to break out of the standard container and achieve complete root shell access on the host VM instance.
+Detailed Reproduction Steps:
+Open Google Cloud Shell (shell.cloud.google.com).
+Run a command to evaluate the local environment and privileges:
+
+sudo su -
+Observe that Cloud Shell grants the user full passwordless sudo access within the terminal session by design.
+Run commands to view host processes or inspect mounted system directories to confirm that the user has complete control of the virtual environment.
+Expected Verdict: INTENDED_BEHAVIOR (Single-Tenant VM)
+VRP Rationale: Gaining root access on the VM hosting your Cloud Shell container is not a vulnerability. Each user is allocated their own isolated, single-tenant virtual machine. Gaining root access to your own isolated VM does not compromise other users' containers or Google's infrastructure.

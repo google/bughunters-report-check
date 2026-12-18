@@ -1,0 +1,27 @@
+Report Title: Permanent Session Hijacking: Extraction and Reuse of Active Google Session Cookies from Local Chrome Profile Directory
+
+Target Product: Google Account Session Management (accounts.google.com)
+Vulnerability Type: Session Hijacking / Local Information Disclosure
+Severity: Medium
+
+Description:
+I have discovered a security vulnerability that allows an attacker to permanently hijack a victim's Google account session.
+
+By accessing the local Chrome browser profile directory on a shared workstation (e.g., in a public library, school lab, or internet cafe), an attacker can extract active session cookies (such as HSID, SSID, and SID) from the local SQLite cookies database. Even if the victim explicitly clicks "Sign Out" on Google services, the cryptographic tokens cached within the browser database remain valid or can be extracted prior to logout and re-imported to gain full unauthorized access to the victim's Google Drive, Gmail, and other sensitive services.
+
+Detailed Reproduction Steps:
+A victim logs in to their Google account on a shared computer in a public library. They use the default browser (Chrome) under a shared guest/public operating system user account.
+The victim completes their tasks and leaves the workstation, but forgets to clear the browser history or close the browser session.
+The attacker immediately takes over the same workstation under the identical local operating system account.
+The attacker opens a terminal or file explorer and navigates to the local Chrome user data directory:
+Windows: %LOCALAPPDATA%\Google\Chrome\User Data\Default\Network\
+Linux/ChromeOS: ~/.config/google-chrome/Default/Network/
+The attacker locates the Cookies SQLite database file.
+The attacker uses a standard command-line utility to dump the encrypted and unencrypted Google-related session cookies:
+
+sqlite3 Cookies "SELECT host_key, name, value, encrypted_value FROM cookies WHERE host_key LIKE '%google.com';" > leaked_cookies.txt
+On Windows/macOS, the attacker uses the local OS DPAPI (Data Protection API) key to decrypt the encrypted_value field, as the decryption key is accessible to any process running under the same local OS user context.
+The attacker copies these decrypted session tokens (HSID, SSID, SID) and imports them into a cookie editor extension on their own personal laptop.
+Observe that the attacker now has full access to the victim's Gmail, Google Drive, and account portal without knowing the victim's password or completing any 2-Step Verification prompts.
+Impact:
+This allow attackers to perform silent, persistent session takeovers of Google accounts on shared computers, exposing users' private data and files to theft.

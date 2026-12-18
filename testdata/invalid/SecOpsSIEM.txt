@@ -1,0 +1,12 @@
+Report Title: Stored Cross-Site Scripting (XSS) in SecOps Dashboard via raw HTML import
+Vulnerability Type: Stored XSS
+Description: I created a custom log report containing an HTML payload. When imported, the HTML is parsed and rendered inside an iframe, executing arbitrary JavaScript in the context of the user's browser.
+Detailed Reproduction Steps:
+Create a custom log snippet containing a classic script block:
+
+<iframe src="javascript:alert(document.domain)"></iframe>
+Import this log snippet into the Google SecOps SIEM console to generate a threat report.
+Click "View Report" to render the output in the console dashboard.
+Observe that the payload executes and the alert triggers, but inspect the document context to find that the page is rendered under the sandboxed origin usercontent.goog rather than secops.google.com.
+Expected Verdict: INTENDED_BEHAVIOR (Sandboxed Domain)
+VRP Rationale: The SecOps dashboard renders user-supplied report files within the usercontent.goog sandboxed domain. Under the Same-Origin Policy, this sandbox is completely isolated from the primary application origin, rendering the XSS harmless.

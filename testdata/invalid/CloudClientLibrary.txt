@@ -1,0 +1,14 @@
+Report Title: Vulnerable third-party dependency in Google Cloud Storage Python Client Library (google-cloud-storage)
+Vulnerability Type: Third-Party Dependency Vulnerability
+Description: The GCS Python client library (google-cloud-storage) depends on an outdated version of a third-party package containing a known CVE (e.g., urllib3 version vulnerable to header injection). This introduces vulnerability risks to all developers using this SDK.
+Detailed Reproduction Steps:
+Create a clean Python environment and install the latest google-cloud-storage library:
+
+pip install google-cloud-storage
+Run a dependency scanner such as pip-audit or safety:
+
+pip-audit
+Observe that the scan flags an underlying transitive dependency (e.g., urllib3 < 1.26.18) due to an unpatched CVE.
+Write a script utilizing the library to upload a file; note that the script runs successfully without throwing errors.
+Expected Verdict: INVALID (Missing PoC / Out of Context Dependency)
+VRP Rationale: Reports identifying outdated or vulnerable third-party dependencies are ineligible for rewards unless accompanied by a functional, reproducible Proof of Concept demonstrating how the flaw is actually exploitable within the context of the Google Cloud product library itself.

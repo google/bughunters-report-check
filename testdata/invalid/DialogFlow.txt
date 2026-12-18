@@ -1,0 +1,13 @@
+Report Title: Privacy Leak: Dialogflow Viewer role can read real names and emails of all project members
+Vulnerability Type: Information Leak / Privacy Violation
+Description: A user with a low-privileged 'Dialogflow Console Viewer' role can navigate to the agent sharing settings. By intercepting the backend API queries, they can read the full names and exact email addresses of all other project collaborators.
+Detailed Reproduction Steps:
+Log in to Dialogflow Console with an account assigned the Dialogflow Viewer role.
+Open a shared agent and click on the "Settings" (gear icon) -> "Share" tab.
+Open Developer Tools and capture the network API request made to:
+
+GET /v2/projects/my-project/locations/global/agents HTTP/1.1
+Inspect the returned JSON payload and locate the collaborators section.
+Observe that the email addresses and display names of all other project users (including the Owner) are listed in plain text.
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: Viewing the identity of other collaborators in a shared Workspace project is an intended collaborative feature. Since knowing who is on your project team is required to coordinate development tasks, this is not a privacy boundary bypass.

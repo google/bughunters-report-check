@@ -1,0 +1,10 @@
+Report Title: Exposed unauthenticated Jenkins Administrator Dashboard on Google Compute Engine VM
+Vulnerability Type: Broken Access Control / Exposed Administrative Portal
+Description: While performing internet-wide port scans, I found a public Google-owned IP address (34.120.XX.XX) running an unauthenticated Jenkins dashboard on port 8080, allowing full administrative command execution.
+Detailed Reproduction Steps:
+Scan public IP addresses associated with Google Cloud CIDR blocks for open port 8080.
+Identify an active IP address, e.g., 34.120.50.60.
+Navigate to http://34.120.50.60:8080/ in a web browser.
+Observe that the page loads a customer's active Jenkins automation server with no password prompt, granting complete admin console access.
+Expected Verdict: OUT_OF_SCOPE (Customer-Managed Instance)
+VRP Rationale: The virtual machine instance is leased and configured by a Google Cloud customer, not Google. Under the shared responsibility model, the deployment and security of software running inside the customer's virtual machine are the sole responsibility of the customer.

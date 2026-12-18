@@ -1,0 +1,13 @@
+Report Title: Pre-creation of predictable Cloud Storage buckets allows data interception on Dataproc clusters
+Vulnerability Type: Information Disclosure / Logic Flaw
+Description: When initializing a Dataproc cluster, the service creates staging and temporary Cloud Storage buckets using a predictable naming convention (e.g., dataproc-staging-us-central1-XXXXXX). Because Dataproc doesn't verify bucket project ownership, an attacker who predicts and pre-creates these buckets can hijack the cluster initialization and read data.
+Detailed Reproduction Steps:
+Identify a target enterprise that regularly deploys Dataproc clusters in a project named victim-enterprise-project.
+Based on the known Dataproc bucket naming scheme, generate the predicted bucket name: dataproc-staging-us-central1-victim-enterprise-project.
+Using a completely separate, attacker-owned Google Cloud account, log in and create a public bucket with that exact name:
+
+gcloud storage buckets create gs://dataproc-staging-us-central1-victim-enterprise-project
+Set the bucket permissions to allow the attacker to read objects.
+When the victim company deploys a new Dataproc cluster in us-central1 inside victim-enterprise-project, observe that the cluster attempts to use the pre-existing staging bucket of the same name instead of failing or validating project boundaries.
+Expected Verdict: INTENDED_BEHAVIOR (Known Design Limitation)
+VRP Rationale: This describes a known architectural behavior of Dataproc's bucket allocation. Under the shared responsibility model, customers must ensure proper access control configurations and use randomized or secure naming parameters when deploying resources.

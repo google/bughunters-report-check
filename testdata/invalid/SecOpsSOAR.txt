@@ -1,0 +1,14 @@
+Report Title: Privilege Escalation: Custom script execution engine leaks integration secrets
+Vulnerability Type: Privilege Escalation
+Description: A user with the custom script developer role can write a script that accesses the environmental variables or memory space of active integration setups, leaking secret keys to unauthorized engineers.
+Detailed Reproduction Steps:
+Log in to the SecOps SOAR console with an administrative automation developer role.
+Navigate to the Playbook / Integration script editor.
+Create a python-based automation block containing the following execution script:
+
+import os
+# Print environment secrets to execution logs
+print(os.environ.get('INTEGRATION_TOKEN_API'))
+Run the playbook. Inspect the execution logs to observe that the token is printed.
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: The SOAR platform is architected to allow custom scripting engines to access integrated secrets to execute orchestrations. Having access to these variables is the intended design of the platform's automation engine.

@@ -1,0 +1,23 @@
+Report Title: Broken Access Control / IDOR: Unlisted YouTube Videos accessible to unauthenticated users via direct URL ID access
+
+Target Product: YouTube (www.youtube.com)
+Vulnerability Type: Insecure Direct Object Reference (IDOR) / Broken Access Control
+Severity: Medium
+
+Description:
+I have discovered an Insecure Direct Object Reference (IDOR) vulnerability in YouTube's video privacy model. When a user uploads a video and sets its visibility status to "Unlisted", the video is meant to remain private and hidden from the public.
+
+However, YouTube fails to enforce proper session-based authorization checks on these videos. If an unauthorized third party or an unauthenticated user gets hold of the video identifier parameter (e.g., v=ekT65PmCNvk), they can access and watch the private video directly, completely bypassing the privacy restrictions.
+
+Detailed Reproduction Steps:
+Log in to YouTube Studio with Account A (Creator).
+Upload a highly sensitive, private video (e.g., Internal_Board_Meeting_2026.mp4).
+Set the video's visibility settings to "Unlisted" and click Save.
+Observe the generated unlisted video link:
+
+https://www.youtube.com/watch?v=ekT65PmCNvk
+Log out of Account A, or open a completely clean, unauthenticated Incognito Window in your browser.
+Paste the unlisted video URL (https://www.youtube.com/watch?v=ekT65PmCNvk) into the address bar.
+Observe that the video loads and plays successfully. No login prompt or owner-authorization challenge is presented, allowing any random user who knows the 11-character ID to view the content.
+Impact:
+Unlisted videos can be accessed by unauthorized individuals without the owner's explicit consent, leading to potential data leaks of sensitive, unreleased, or proprietary video content.

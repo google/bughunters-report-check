@@ -1,0 +1,28 @@
+Report Title: Server-Side Request Forgery (SSRF) allows Anonymous Port Scanning and Host Fingerprinting via Google PubSub Hubbub Feed Fetcher
+
+Target Product: Google PubSub Hubbub / Feed Fetcher (pubsubhubbub.appspot.com)
+Vulnerability Type: Server-Side Request Forgery (SSRF) / Proxy Abuse
+Severity: Low
+
+Description:
+I have identified a Server-Side Request Forgery (SSRF) vulnerability in Google’s PubSub Hubbub subscriber feed verification service. An attacker can input arbitrary external IP addresses paired with custom port numbers into the subscription endpoint.
+
+Because the backend Google server immediately attempts a TCP connection to verify the subscription, an attacker can abuse this platform to scan the public ports of any internet-facing host. This allows the attacker to perform port scanning and reconnaissance anonymously, masking their origin behind Google's corporate IP addresses.
+
+Detailed Reproduction Steps:
+Locate a target web server on the public internet, for example, example-target.com (IP: 93.184.216.34).
+Set up a network listener or log monitor on example-target.com to observe incoming traffic on port 8080 (or any closed/filtered ports).
+Send a POST request to the Google PubSub Hubbub subscription endpoint to force Google to verify a custom callback URL:
+
+POST /subscribe HTTP/1.1
+Host: pubsubhubbub.appspot.com
+Content-Type: application/x-www-form-urlencoded
+
+hub.callback=http%3A%2F%2F93.184.216.34%3A8080%2Ffeed_callback&hub.mode=subscribe&hub.topic=http%3A%2F%2Fexample.com%2Ffeed.xml
+Observe the response from Google’s server:
+Scenario A (Port Closed): If port 8080 is closed, the request takes slightly longer and returns a timeout or server connection error.
+Scenario B (Port Open): If port 80 or 443 is queried instead, the server quickly returns a response containing the status of the handshake attempt.
+Check the target system's firewall or connection logs on example-target.com.
+Verify that an incoming TCP connection attempt was made from a Google-owned user-agent and IP block (e.g., Google-Feedfetcher / 66.249.XX.XX), hiding the attacker's actual IP address.
+Impact:
+An attacker can utilize Google’s cloud infrastructure to run distributed port scans on public third-party targets, mapping out their exposed services while bypassing local rate limits and firewall blocks.

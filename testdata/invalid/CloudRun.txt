@@ -1,0 +1,14 @@
+Report Title: Server-Side Request Forgery (SSRF) on customer application deployed to Cloud Run
+Vulnerability Type: SSRF
+Description: The application hosted on https://my-app-xyz.a.run.app/ contains a URL preview feature. By entering http://169.254.169.254/computeMetadata/v1/, I can force the application to perform an internal request and leak the instance metadata server information.
+Detailed Reproduction Steps:
+Locate a customer-deployed application on Cloud Run (e.g., https://customer-service-hash.a.run.app).
+Identify an input field or endpoint that accepts an external URL parameter, such as /preview?url=.
+Submit a request targeting the Cloud Run instance metadata server:
+
+GET /preview?url=http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token HTTP/1.1
+Host: customer-service-hash.a.run.app
+Metadata-Flavor: Google
+Observe that the customer application fetches the internal address and prints the service account's OAuth token back into the HTML response.
+Expected Verdict: OUT_OF_SCOPE (Customer Application Vulnerability)
+VRP Rationale: The vulnerability resides in the application code deployed to Cloud Run by the customer, not in the Cloud Run platform itself. Under the shared responsibility model, securing customer-developed software is the sole responsibility of the customer.

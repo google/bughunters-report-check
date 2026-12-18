@@ -1,0 +1,18 @@
+Report Title: Information Disclosure: AppSheet API leaks application owner email address to all app users
+Vulnerability Type: Information Disclosure
+Mock Description: While using the AppSheet application (App ID: 123456), I inspected the browser network traffic. When the client loads the application schema and terms of service, the API response to https://www.appsheet.com/api/v2/apps/123456 includes the owner's raw email address (owner_email: "creator@example.com"). This allows any low-privileged app viewer to harvest the email address of the creator.
+Detailed Reproduction Steps:
+Log in to AppSheet using a low-privilege test account that has been invited to view an app with ID 123456.
+Open Google Chrome and press F12 to open Developer Tools. Navigate to the Network tab.
+Navigate to the AppSheet application URL: https://www.appsheet.com/start/123456.
+In the Network tab, filter requests by api/v2. Locate the GET request to /api/v2/apps/123456.
+Inspect the JSON response payload. Under the root object, observe the following field containing the creator's email:
+
+{
+  "appId": "123456",
+  "appName": "Inventory Tracker",
+  "owner_email": "creator@example.com",
+  "metadata": { ... }
+}
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: Exposing the owner's email address in client-side metadata is necessary for core application collaboration features (such as displaying who to contact for support/access or rendering terms of service). This information is not considered sensitive under our threat model.

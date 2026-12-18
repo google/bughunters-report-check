@@ -1,0 +1,14 @@
+Report Title: Hardcoded GKE Demonstration Key found in official GKE Tutorial GitHub repository
+Vulnerability Type: Exposed Credentials
+Description: In the GKE public documentation repo on GitHub, there is a configuration file containing a hardcoded API Key and Service Account file. This key can be used to authenticate with GKE endpoints.
+Detailed Reproduction Steps:
+Navigate to the public GitHub repository GoogleCloudPlatform/gke-tutorials-demo.
+Locate a file named demo-config.json containing an embedded API key:
+
+{
+  "api_key": "AIzaSyDemoKeyValue..."
+}
+Attempt to use this key to query administrative resources in a production GCP organization.
+Observe that the key is strictly scoped to a public-facing read-only testing cluster and cannot access any sensitive production resources.
+Expected Verdict: INVALID (Scoped / Demo Key)
+VRP Rationale: This key was intentionally published for testing and demonstration purposes. It is heavily scoped with read-only, non-sensitive permissions that pose zero security risk to Google infrastructure or customer data.

@@ -1,0 +1,21 @@
+Report Title: Remote Code Execution (RCE) on Local Workstation via CSV Formula Injection in Google Sheets Export
+
+Target Product: Google Sheets (docs.google.com)
+Vulnerability Type: CSV Formula Injection / Formula Injection
+Severity: High
+
+Description:
+I have discovered a security vulnerability in the Google Sheets "Export to CSV" feature. An attacker can inject malicious spreadsheet formulas into cells. When a victim collaborator downloads the sheet as a CSV file and opens it locally in a spreadsheet reader (such as Microsoft Excel or LibreOffice Calc), the malicious formulas automatically execute, resulting in remote code execution (RCE) on the victim's host operating system.
+
+Step-by-Step Reconstruction:
+Create a new Google Sheet at https://docs.google.com/spreadsheets/.
+In cell A1, type the following standard DDE (Dynamic Data Exchange) formula payload designed to execute the local calculator:
+
+=cmd|' /C calc'!A1
+Share the Google Sheet with a victim user, assigning them the Viewer or Editor role.
+The victim opens the shared Google Sheet, clicks on File -> Download -> Comma-separated values (.csv).
+Save the generated .csv file to the local disk.
+Double-click the downloaded .csv file to open it in Microsoft Excel.
+Click through any default startup prompts. Excel attempts to evaluate the cell formula, executing the DDE command sequence, which launches calc.exe on the host machine.
+Impact:
+This allows malicious actors to distribute highly effective code-execution payloads through shared collaborative files, targeting internal corporate workstations during routine report exports.

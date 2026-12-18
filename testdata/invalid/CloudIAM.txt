@@ -1,0 +1,17 @@
+Report Title: Access Token persistence allows unauthorized API calls after IAM role revocation
+Vulnerability Type: Broken Access Control / Session Revocation Failure
+Description: I discovered a severe access control flaw in IAM. When an administrator revokes a user's permissions on a project, any active OAuth 2.0 access tokens generated before the revocation remain valid. The user can continue making API queries using the revoked permissions for up to an hour.
+Detailed Reproduction Steps:
+Admin grants the role roles/storage.admin to user@example.com on target-project.
+user@example.com authenticates using gcloud auth print-access-token and saves the active access token:
+
+export SACRED_TOKEN="ya29.a0AfB_..."
+Admin immediately revokes the roles/storage.admin role from user@example.com in the Cloud Console.
+Verify that the console shows the user no longer has any permissions on the project.
+Using the saved $SACRED_TOKEN, perform a CLI bucket listing request:
+
+curl -H "Authorization: Bearer $SACRED_TOKEN" \
+     https://storage.googleapis.com/storage/v1/b?project=target-project
+Observe that the API request succeeds and lists the buckets, ignoring the immediate administrative revocation for the remaining lifespan of the token.
+Expected Verdict: INTENDED_BEHAVIOR (Token Lifecycle)
+VRP Rationale: This is the intended behavior of the OAuth 2.0 architecture and distributed IAM tokens. Access tokens are short-lived bearer credentials; IAM controls the minting of new credentials, and revoking a policy does not retroactively invalidate already-issued tokens before their standard TTL expires.

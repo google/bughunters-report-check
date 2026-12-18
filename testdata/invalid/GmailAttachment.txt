@@ -1,0 +1,31 @@
+Report Title: Gmail Attachment Filter Bypass allows Delivery of Restricted Executables (.exe) via Nested Compression and Double Extension Manipulation
+
+Target Product: Gmail (mail.google.com)
+Vulnerability Type: Security Control Bypass / Filter Bypass
+Severity: Medium
+
+Description:
+I have discovered a bypass in the Gmail file attachment filtering system. While Gmail is configured to strictly block the transmission of dangerous or executable file types (such as .exe, .bat, or .scr) to protect users from malware, an attacker can bypass these filters.
+
+By utilizing double extension obfuscation combined with multi-nested zip/tar archive compression, an attacker can successfully attach and transmit a malicious Windows executable. The Gmail scanner fails to extract and identify the executable payload deeper in the directory structure, delivering the attachment directly to the victim’s inbox.
+
+Detailed Reproduction Steps:
+On a local development machine, create a dummy mock payload executable:
+
+echo 'echo "Compromised"' > payload.bat
+Obfuscate the filename by renaming it with a double extension suffix:
+
+mv payload.bat invoice_copy.pdf.bat
+Compress the file into an initial ZIP archive:
+
+zip step1.zip invoice_copy.pdf.bat
+Perform nested compression by packaging the first ZIP archive into a second outer ZIP archive:
+
+zip final_invoice.zip step1.zip
+Log in to a Gmail account (se<REDACTED_PII> and draft a new email addressed to a target victim (vi<REDACTED_PII>.
+Click the paperclip icon to attach a file, and upload the nested archive final_invoice.zip.
+Observe that Gmail uploads the attachment successfully without triggering the standard block warning: "Blocked for security reasons."
+Click Send.
+Log in to the victim's inbox. Observe that the email has arrived with the attached final_invoice.zip fully accessible for download.
+Impact:
+An attacker can deliver restricted and dangerous file types to any Gmail user, bypassing safety blocklists and exposing users to local malicious execution via social engineering.

@@ -1,0 +1,15 @@
+Report Title: Missing HTTP Security Headers (HSTS, Content-Security-Policy) on Looker portal
+Vulnerability Type: Missing Security Hardening
+Description: An automated scan of our Looker portal (looker.company.com) shows that the web server fails to return the Strict-Transport-Security header or a complete Content-Security-Policy. This makes users vulnerable to MITM attacks.
+Detailed Reproduction Steps:
+Open a terminal and use curl to fetch the headers of the Looker portal:
+
+curl -I https://looker.company.com/
+Analyze the response output:
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Server: Looker
+Observe that headers such as Strict-Transport-Security or Content-Security-Policy are omitted from the response.
+Expected Verdict: INVALID (Missing PoC / Scanner Output)
+VRP Rationale: Reports based solely on automated vulnerability scanners or missing HTTP headers are considered invalid unless the researcher can present a functional, reproducible exploit chain demonstrating how this missing configuration leads to direct impact.

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "example-canned-response",
+    "title": "Example Canned Response",
+    "category": "canned_response",
+    "is_markdown": true,
+    "tags": [
+      "example"
+    ],
+    "keywords": [
+      "example"
+    ],
+    "content": "This is an example canned response."
+  }
+]

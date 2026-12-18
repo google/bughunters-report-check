@@ -1,0 +1,31 @@
+Report Title: Authentication Bypass: Bypassing 2-Step Verification (2FA) Security Keys 
+during Google Account Recovery
+
+Target Product: Google Account Recovery (accounts.google.com/signin/recovery)
+Vulnerability Type: Security Control Bypass / 2FA Bypass
+Severity: Critical
+
+Description:
+I have discovered a critical authentication bypass vulnerability in Google's Account Recovery flow. 
+An attacker can completely bypass active 2-Step Verification (2FA) security requirements (such as FIDO2 hardware keys or SMS verification) 
+during the password reset process, allowing direct access to a victim's Google account without completing the second-factor challenge.
+
+When attempting to recover a locked account, the recovery flow permits the user to reset their 
+password using only the "Last Password I Remember" prompt. If the system accepts this, 
+it transitions directly to the "Create a strong password" interface, completely failing to prompt for or enforce the configured 2-Step Verification constraints.
+
+Detailed Reproduction Steps:
+Create a fresh Google test account: <REDACTED_PII>.
+Navigate to Google Account Settings -> Security and enable 2-Step Verification.v  
+Configure a hardware Security Key (FIDO2) as the primary second-factor method. Ensure no other backup options are active.
+Log out of the account completely.
+Navigate to the sign-in page (https://accounts.google.com/) and enter <REDACTED_PII>.
+Click "Forgot password?" to initiate the account recovery process.
+When prompted with "Enter the last password you remember using with this Google Account", input the correct, recently active password.
+Click Next.
+Observe that instead of prompting the user to insert and tap their hardware Security Key (the active 2FA mechanism), the recovery wizard immediately navigates to:
+
+https://accounts.google.com/signin/v2/changepassword
+Input a new password and complete the wizard. The login is successful, and the account is accessed without presenting any 2FA challenge.
+Impact:
+An attacker who learns or intercepts a victim's master password can completely bypass 2-Step Verification protections during account recovery, rendering the hardware Security Key protection obsolete and leading to full account takeover.

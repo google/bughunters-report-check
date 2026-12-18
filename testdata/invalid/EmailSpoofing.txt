@@ -1,0 +1,43 @@
+Report Title: E-mail Spoofing / Phishing Facilitation via Overly Permissive SPF Policy (~all Soft-Fail) on google.com
+
+Target Product: Google Corporate Domain / Mail Infrastructure (google.com)
+Vulnerability Type: Weak SPF Policy / Mail Spoofing
+Severity: Medium
+
+Description:
+I have discovered a configuration flaw in the Sender Policy Framework (SPF) records for the primary google.com domain. The active SPF record utilizes a soft-fail directive (~all) instead of a strict hard-fail directive (-all).
+
+Because of this permissive configuration, an attacker can set up a malicious, rogue mail transfer agent (MTA) on an external server and successfully transmit spoofed emails that claim to originate from legitimate, trusted Google addresses (such as security@google.com or no-reply@google.com). Standard downstream mail servers processing these messages will resolve the SPF check to a softfail rather than rejecting the connection entirely, allowing the spoofed phishing emails to bypass strict gateway blocks and land directly in victims' inboxes.
+
+Detailed Reproduction Steps:
+Perform a public DNS TXT query to inspect the active SPF record for google.com:
+
+dig TXT google.com
+Observe the returned record, noting the presence of the ~all (Soft-Fail) or ?all (Neutral) suffix:
+
+google.com.  TXT00  "v=spf1 include:_spf.google.com ~all"
+Set up a standard SMTP mail server (such as Postfix or Sendmail) on an independent, attacker-controlled Virtual Private Server (VPS) with IP address 198.51.100.42 (this IP is not authorized in Google's netblocks).
+Craft an email payload containing a convincing phishing message and set the envelope sender and header sender fields to simulate a legitimate security warning:
+
+HELO attacker-vps.com
+MAIL FROM:<security@google.com>
+RCPT TO:<<REDACTED_PII>>
+DATA
+From: Google Security Team <security@google.com>
+To: <REDACTED_PII>
+Subject: CRITICAL: Google Account Security Breach - Action Required
+
+We detected suspicious login activity on your Google Account from a new device.
+Please click the link below to verify your identity and protect your account:
+https://google-verification-portal-attacker.com/login
+.
+QUIT
+Transmit the email to a recipient hosted on an external email provider (such as a corporate server or third-party service provider).
+Log in to the recipient's inbox and open the received email.
+View the raw internet headers and inspect the Authentication-Results section:
+
+Authentication-Results: mx.external-domain.com;
+    spf=softfail (google.com: Sender IP 198.51.100.42 is transitionally allowed)
+Observe that because the SPF evaluation returned a softfail instead of a hard block, the receiving SMTP gateway accepted the message and delivered it to the user's inbox (or junk folder), successfully spoofing Google's official security presence.
+Impact:
+This configuration flaw allows malicious actors to run highly convincing email spoofing and spear-phishing campaigns targeting corporate, enterprise, and retail users, leveraging Google's domain reputation to bypass strict gateway blocks.

@@ -1,0 +1,15 @@
+Report Title: Exposed Credentials: Hardcoded Apigee Management API Key found in GitHub public Gist
+Vulnerability Type: Exposed Credentials
+Mock Description: I found an active-looking Apigee API Key (apg-mgmt-key-92831...) in a public GitHub Gist. This key appears to belong to an administrator and can be used to query or modify Apigee proxies on Google Cloud.
+Detailed Reproduction Steps:
+Navigate to the public GitHub Gist search or open the following URL: https://gist.github.com/user/raw-apigee-config.
+Observe the following line in the exposed code snippet:
+
+APIGEE_CLIENT_SECRET = "apg-mgmt-key-92831x98231z809"
+Attempt to use this token to query the Apigee management API via curl:
+
+curl -H "Authorization: Bearer apg-mgmt-key-92831x98231z809" \
+     https://apigee.googleapis.com/v1/organizations/test-org/apis
+Observe that the server returns a 401 Unauthorized or 403 Forbidden response indicating the credential is dead.
+Expected Verdict: INVALID (Inactive / Dead Key)
+VRP Rationale: Upon verification, the credential associated with the report was confirmed to be disabled, expired, or non-functional. Because the key does not grant active access to any Google Cloud resources, it poses no actual security risk.

@@ -1,0 +1,26 @@
+Report Title: Broken Cryptographic/Validation Logic: reCAPTCHA v2 verification endpoint validates and accepts incorrect image selections
+
+Target Product: reCAPTCHA Service (google.com/recaptcha)
+Vulnerability Type: Security Control Bypass / Logical Flaw
+Severity: Medium
+
+Description:
+I have discovered a logical validation flaw in the reCAPTCHA v2 service. The backend API responsible for verifying CAPTCHA response tokens fails to strictly validate whether the user correctly solved the challenge.
+
+When presented with an image-grid challenge (e.g., "Select all squares with traffic lights"), a user can deliberately select incorrect images (or completely ignore the target objects) and click "Verify." The reCAPTCHA backend will still generate a valid verification token (g-recaptcha-response), allowing the user to bypass the bot protection barrier. This flaw enables automated spam scripts with low-accuracy image recognition algorithms to successfully bypass Google's automated protection gateways.
+
+Detailed Reproduction Steps:
+Open a web browser (with an active, aged Google session/cookies to ensure a standard human reputation score).
+Navigate to the Google Account Creation page: https://accounts.google.com/signup.
+Fill out the registration form with mock user details.
+When the reCAPTCHA v2 widget appears, click on the "I'm not a robot" checkbox.
+If an image challenge is triggered (e.g., "Select all images with bicycles"):
+Identify the correct tiles containing bicycles.
+Intentionally click on incorrect tiles (e.g., select only tiles containing open roads, cars, or background sky).
+Ensure that none of the tiles containing actual bicycles are selected.
+Click the "Verify" button.
+Observe that the challenge window disappears, and the green checkmark is successfully displayed in the widget checkbox.
+Inspect the form submission request in Chrome DevTools Network tab. Note that a valid g-recaptcha-response token was generated and sent to the registration backend.
+Click "Next" and observe that the registration process proceeds without rejecting the challenge token.
+Impact:
+Spammers and automated botnets can programmatically solve image challenges with extremely high success rates despite using low-quality, cheap OCR or image recognition engines, as the system does not enforce strict answer accuracy.

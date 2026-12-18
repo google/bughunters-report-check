@@ -1,0 +1,25 @@
+Report Title: Content Spoofing & Plain Text Injection on Google Support Error Page leading to Phishing and Social Engineering
+
+Target Product: Google Support Portal (support.google.com)
+Vulnerability Type: Content Spoofing / Text Injection
+Severity: Medium
+
+Description:
+I have discovered a text injection and content spoofing vulnerability on the Google Support portal (support.google.com). The application accepts a user-controlled string via a GET parameter and reflects it directly inside the main system error banner.
+
+While the application correctly sanitizes HTML characters (preventing direct Cross-Site Scripting), it fails to restrict or validate the semantic content of the reflected plain text. An attacker can craft a malicious link displaying a convincing warning message (e.g., claiming the user's account is locked or that they must immediately call a fraudulent phone number), abusing the victim's trust in the legitimate google.com domain.
+
+Detailed Reproduction Steps:
+Construct a malicious payload string designed to mimic an official security warning:
+
+CRITICAL+SECURITY+ALERT:+Your+Google+Account+has+been+temporarily+suspended+due+to+suspicious+login+activity.+To+restore+access+immediately,+please+re-verify+your+credentials+at+https://google-secure-verification-portal.com/login+or+call+our+support+line.
+Append this payload string to the error_msg parameter of the official Google Support error handler page:
+
+https://support.google.com/error?code=500&error_msg=CRITICAL+SECURITY+ALERT:+Your+Google+Account+has+been+temporarily+suspended+due+to+suspicious+login+activity.+To+restore+access+immediately,+please+re-verify+your+credentials+at+https://google-secure-verification-portal.com/login+or+call+our+support+line.
+Deliver this link to a victim using social engineering or email phishing.
+The victim clicks the link and loads the page.
+Observe that the page loads completely under the official, SSL-secured https://support.google.com/ domain.
+Observe that the top header of the page displays a prominent, styled system error block rendering the attacker's custom text verbatim.
+Right-click the page and select View Page Source. Observe that the characters are escaped (e.g., < becomes &lt;), indicating that no HTML tag or script injection occurred. However, the raw English text reads as a legitimate warning from Google.
+Impact:
+Because the plain text is rendered directly on an official Google domain, a victim is highly likely to believe the security warning is authentic, leading them to visit external phishing sites, input credentials, or disclose sensitive session tokens.

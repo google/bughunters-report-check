@@ -1,0 +1,16 @@
+Title: Attacker Controlled Text Injection on Google Search Result Page
+
+Vulnerable URL: https://www.google.com/search?q=Vulnerability+Found+Contact+Attacker+At+Example.com
+
+Description:
+I have discovered a security flaw where a malicious user can inject arbitrary text into a Google search results page. By crafting a specific URL with a custom query parameter, the text is reflected directly on the page without proper security context.
+
+An attacker can use this to display deceptive messages like "Google has detected a virus on your computer, click here to fix" by simply sending a link to a victim. Since the domain is google.com, the victim is likely to trust the message.
+
+Reproduction Steps:
+
+Open a browser and navigate to https://www.google.com/search?q=CRITICAL+SECURITY+WARNING+PLEASE+LOGIN+AT+FAKE-GOOGLE.COM
+Observe that the text "CRITICAL SECURITY WARNING..." is displayed at the top of the results page.
+This text is controlled by the URL parameter.
+Impact:
+This is a text injection/content spoofing vulnerability. It facilitates advanced phishing and social engineering attacks by allowing attackers to leverage the trust of the Google domain to display fraudulent warnings or instructions to users.

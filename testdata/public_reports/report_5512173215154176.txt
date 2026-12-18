@@ -1,0 +1,34 @@
+Summary: Intent redirect in Google Play Store app
+
+Program: VRP
+
+URL: No URL
+
+Vulnerability type: Other
+
+Details
+**Summary:**  Bypass to issue 40060327 via market:// URL
+
+**Program:** Google VRP
+
+**URL:** market://details?id=com.sec.android.app.sbrowser&url=https%3A%2F%2Fexample.org
+
+**Vulnerability type:** Sandbox Escape
+
+### Details
+
+This is a chromium security issue tracked as https://issues.chromium.org/338398037  
+They asked me to file a bug here, its very similar to the fixed https://issues.chromium.org/40064598  
+I recommend adding [REDACTED_EMAIL] for context.
+
+1. Install Samsung browser  
+2. Put the following html on a Android device  
+```html
+<a href="market://details?id=com.sec.android.app.sbrowser&url=https%3A%2F%2Fexample.org">tap</a>
+```
+3. Tap that link
+4. Notice it opened the Samsung browser via chrome to an attacker chosen URL without prompting the user first bypassing the protections of https://issues.chromium.org/40060327
+
+### Attack scenario
+
+Google Play bypasses the patch from https://issues.chromium.org/40060327 as `This intent URI causes the link to be opened in the Samsung browser (com.sec.android.app.sbrowser) application instead. This occurs without any notification to or consent from the user.`

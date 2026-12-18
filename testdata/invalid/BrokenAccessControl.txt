@@ -1,0 +1,25 @@
+Report Title: Broken Access Control: Blogger Invitation Token can be claimed by any arbitrary Google Account
+
+Target Product: Blogger (blogger.com)
+Vulnerability Type: Broken Access Control / Security Control Bypass
+Severity: Medium
+
+Description:
+I have discovered a security bypass vulnerability in the Blogger collaborator invitation system. When a blog administrator invites a specific external user to contribute to or administer their blog via email, Blogger generates a unique invitation link containing a secret token.
+
+Although the invitation is explicitly addressed and sent to a specific target email address (e.g., <REDACTED_PII>), the generated authorization token is not cryptographically bound to that specific identity. If the email is forwarded, leaked, or intercepted, any logged-in Google account (e.g., <REDACTED_PII>`) can visit the URL and successfully claim authorship or administrative privileges over the victim's blog.
+
+Detailed Reproduction Steps:
+Log in to Blogger (blogger.com) as the administrator of a blog.
+Navigate to Settings -> Permissions -> Invite more authors.
+Enter the email address of the intended recipient: <REDACTED_PII>`, and click Send.
+Observe that Blogger generates a unique invitation URL and delivers it to the victim's inbox. The URL is structured as follows:
+
+https://www.blogger.com/add-authors.g?blogID=1122334455&token=A1b2C3d4E5f6G7h8I9j0K_lM_nO_pQ
+Log out of the administrator account.
+Authenticate to Google in a different browser session as the attacker: <REDACTED_PII> (this account has no affiliation with <REDACTED_PII>` or the target blog).
+Copy the invitation URL sent to the victim and paste it into the attacker's active browser address bar.
+Click Accept Invitation on the landing page.
+Observe that the attacker is successfully added to the blog's contributor list and now possesses complete editing and posting permissions over the blog, bypassing the email identity verification check.
+Impact:
+An attacker who manages to obtain, intercept, or receive a forwarded invitation link can hijack collaborator invites, obtaining unauthorized publishing or administrative control over third-party blogs.

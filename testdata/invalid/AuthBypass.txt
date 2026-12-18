@@ -1,0 +1,33 @@
+Report Title: Access Control Bypass: Revoked 'Move' Permission Bypassed via Atomic Copy-Delete Sequence in Google Drive API
+
+Target Product: Google Drive (API / Web UI)
+Vulnerability Type: Access Control Bypass / Logical Flaw
+Severity: Medium
+
+Description:
+I have discovered a logical security bypass in Google Drive's permission management. When a shared drive administrator explicitly configures a member's role to restrict them from moving files out of a secure folder, this policy can be completely bypassed. By utilizing the Drive API to perform a copy operation followed by a delete operation, a restricted user can effectively "move" any file they should not be allowed to relocate.
+
+Step-by-Step Reconstruction:
+Administrator shares a folder and grants a target user a custom role that has "Add/Edit files" and "Delete files" enabled, but explicitly disables/unchecks the "Move files" permission.
+The restricted user attempts to drag and drop a sensitive file Financials_2026.xlsx out of the folder. The UI blocks this and throws a permission error: "You do not have permission to move files out of this folder."
+The restricted user then bypasses this check by executing two sequential API calls using the Drive API:
+Step A: Copy the file to a destination folder they own:
+
+POST /drive/v3/files/vulnerable_file_id/copy HTTP/1.1
+Host: www.googleapis.com
+Authorization: Bearer [RESTRICTED_USER_TOKEN]
+Content-Type: application/json
+
+{
+  "parents": ["attacker_owned_folder_id"]
+}
+(The copy operation succeeds, creating a replica of the file outside the restricted folder.)
+Step B: Delete the original file:
+
+DELETE /drive/v3/files/vulnerable_file_id HTTP/1.1
+Host: www.googleapis.com
+Authorization: Bearer [RESTRICTED_USER_TOKEN]
+(The delete operation succeeds because the user retains delete permissions on the folder.)
+The file has now been successfully relocated (moved) to an external folder owned by the user, and the original copy has been purged, violating the admin's explicit move restriction.
+Impact:
+Users can bypass granular move restrictions imposed by administrators in corporate settings, enabling unauthorized document reorganization and potentially bypassing data retention policies.

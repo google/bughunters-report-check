@@ -1,0 +1,16 @@
+Report Title: Insecure Direct Object Reference (IDOR) allows saving query templates in foreign project contexts
+Vulnerability Type: IDOR / Broken Access Control
+Description: I have discovered an IDOR in BigQuery. When a user with 'Viewer' permissions on project target-project runs a query, they can call the API to save a 'Personal Query' template. By modifying the projectId parameter in the request to target a completely different company's project (victim-project), the template is successfully created.
+Detailed Reproduction Steps:
+Authenticate to the Google Cloud Console with a user who only has BigQuery Viewer access on target-project.
+Open the BigQuery console and write a query: SELECT * FROM \target-project.dataset.table``.
+Click "Save" -> "Save Query" in the UI. Intercept the outbound request using a proxy like Burp Suite.
+Identify the POST request payload sent to:
+
+POST /bigquery/v2/projects/target-project/queries HTTP/1.1
+Modify the request path and JSON body to replace target-project with victim-project (a project ID the user does not own or have write access to):
+
+POST /bigquery/v2/projects/victim-project/queries HTTP/1.1
+Observe that the API returns a 200 OK status and confirms the query is saved.
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: This is a documented, intended feature of BigQuery. Saving a "Personal" query within another project's context only saves the query parameters locally to the active user's own profile context. It does not write data to or compromise the integrity of the victim's project.

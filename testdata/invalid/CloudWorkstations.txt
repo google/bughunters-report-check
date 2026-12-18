@@ -1,0 +1,12 @@
+Report Title: Unauthenticated access to instance metadata and service account keys from inside Cloud Workstation
+Vulnerability Type: Information Disclosure
+Description: While connected to my Cloud Workstation IDE workspace, I ran curl "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" -H "Metadata-Flavor: Google" and retrieved the OAuth token. This leaks the workstation service account keys.
+Detailed Reproduction Steps:
+Spin up a Cloud Workstation environment and open the integrated terminal.
+Query the local virtual machine's metadata service using curl:
+
+curl "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" \
+     -H "Metadata-Flavor: Google"
+Observe that the response successfully yields a JSON dictionary containing an active Google Cloud IAM access token.
+Expected Verdict: INTENDED_BEHAVIOR
+VRP Rationale: Cloud Workstations are single-user development workspaces. Access to the local metadata server and service account tokens is intended, as developers require these active credentials to interact with GCP APIs and perform development tasks.

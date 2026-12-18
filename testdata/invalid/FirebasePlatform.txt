@@ -1,0 +1,16 @@
+Report Title: Hardcoded GitHub Client Secret found inside public Firebase tool repository
+Vulnerability Type: Exposed Credentials
+Description: While reviewing the source code of an open-source Firebase CLI tool on GitHub, I found a hardcoded OAuth Client Secret. This secret allows any attacker to impersonate the application's connection to GitHub.
+Detailed Reproduction Steps:
+Navigate to the public GitHub repository for a Firebase helper tool.
+Search the codebase for oauth or client_secret.
+Locate a configuration file containing hardcoded credentials:
+
+const oauthConfig = {
+  clientId: "fb-helper-id-123",
+  clientSecret: "fb-secret-value-abc"
+};
+Attempt to construct a standard OAuth flow to execute a remote redirect attack.
+Observe that GitHub rejects the token exchange because the authorized redirect whitelist is strictly hardcoded to http://localhost.
+Expected Verdict: INVALID (Restricted Redirects)
+VRP Rationale: This credential is intended for local client-side developer builds. Because the associated OAuth application is configured with a strict redirect URI pointing only to localhost, the key cannot be exploited to hijack remote sessions.

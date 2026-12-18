@@ -1,0 +1,13 @@
+Report Title: Local Command Injection via malicious input file processed by Gemini CLI
+Vulnerability Type: Command Injection
+Description: If a developer is tricked into processing a malicious script locally containing standard shell evaluations, they can be vulnerable to command injection. If I create a local script with shell=True and pass it to the CLI, it executes commands.
+Detailed Reproduction Steps:
+Create a local input file named data.txt that contains shell injection characters:
+
+; calc.exe ;
+Run the Gemini CLI utility to process this local file:
+
+gemini-cli parse data.txt
+Observe that the command executes on the local host machine, spawning the calculator.
+Expected Verdict: INTENDED_BEHAVIOR (User Responsibility)
+VRP Rationale: The Gemini CLI is designed as a developer utility to parse and run user-supplied code or scripts. The security model relies on the user to review the scripts they choose to execute locally, making local code-execution behaviors intended.

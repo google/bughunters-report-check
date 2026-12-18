@@ -1,0 +1,25 @@
+Report Title: Client-Side Code Execution / DOM XSS in Google Search Homepage via Local Parameter Injection
+
+Target Product: Google Search (www.google.com)
+Vulnerability Type: Cross-Site Scripting (XSS) / Self-XSS
+Severity: Medium
+
+Description:
+I have discovered a Cross-Site Scripting (XSS) vulnerability on the Google Search homepage. By editing the local HTML structure of the page, an attacker can bypass the default input validation and execute arbitrary JavaScript code within the context of the user's active session.
+
+This can be exploited to execute payload scripts, steal CSRF tokens, or extract cookies of any user who has their browser manipulated.
+
+Detailed Reproduction Steps:
+Open a web browser and navigate to the Google Search homepage: https://www.google.com/.
+Press F12 (or right-click anywhere on the page and select Inspect) to open the Chrome Developer Tools panel.
+In the Elements tab, locate the primary Google search input form container:
+
+<form action="/search" ...>
+Right-click on the parent <div> element of the form and select Edit as HTML.
+Inject a standard, active image-error payload immediately inside the container:
+
+<img src="does-not-exist" onerror="alert(document.domain)" />
+Click outside the edit area or press Ctrl + Enter to commit the HTML changes.
+Observe that the DOM immediately processes the newly injected element. Because the image source is invalid, the browser triggers the onerror event handler, successfully displaying an alert box showing www.google.com.
+Impact:
+If an attacker can convince a user to perform these steps, or if they have physical access to the victim's terminal, they can execute arbitrary scripts inside the google.com origin to access session credentials, modify the page layout, or run unauthorized API calls.

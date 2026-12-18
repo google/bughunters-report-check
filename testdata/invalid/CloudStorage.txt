@@ -1,0 +1,16 @@
+Report Title: Stored Cross-Site Scripting (XSS) on Google Cloud Storage via malicious SVG file upload
+Vulnerability Type: Stored XSS
+Description: I uploaded an SVG file containing a nested <script>alert(document.domain)</script> payload to a public GCS bucket. When opening https://storage.googleapis.com/my-bucket/exploit.svg, the browser executes the JavaScript under the context of storage.googleapis.com.
+Detailed Reproduction Steps:
+Create a file named exploit.svg with the following content:
+
+<svg xmlns="http://www.w3.org/2000/svg">
+  <script>alert(document.domain)</script>
+</svg>
+Upload this file to a publicly readable Cloud Storage bucket:
+
+gcloud storage cp exploit.svg gs://my-public-bucket/exploit.svg
+Navigate to the public URL in a web browser: https://storage.googleapis.com/my-public-bucket/exploit.svg.
+Observe that the script executes and triggers an alert box showing storage.googleapis.com.
+Expected Verdict: INTENDED_BEHAVIOR (Sandboxed Domain)
+VRP Rationale: GCS domains (*.storage.googleapis.com) are explicitly isolated sandbox origins. They do not host sensitive session cookies or credentials. Since the Same-Origin Policy (SOP) prevents this execution from impacting main Google domains, this behavior is working as designed.

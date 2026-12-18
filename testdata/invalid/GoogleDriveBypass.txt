@@ -1,0 +1,30 @@
+Report Title: Google Drive: Complete Bypass of 'Disable Download, Print, and Copy' Protection via Web Inspector DOM Harvesting
+
+Target Product: Google Drive (drive.google.com)
+Vulnerability Type: Security Control Bypass / Logical Bypass
+Severity: Low
+
+Description:
+Google Drive permits document owners to restrict viewers from copying, printing, or downloading files via the "Disable options to download, print, and copy for commenters and viewers" setting. However, I have discovered a complete bypass of this protection mechanism.
+
+Because the web application relies entirely on client-side CSS overlays and disabled context menus to restrict interaction, the underlying file contents are still fetched and compiled in the browser's Document Object Model (DOM). An attacker can bypass these UI restrictions to reconstruct and exfiltrate the restricted document.
+
+Step-by-Step Reconstruction:
+User A (Owner) uploads a sensitive text document Confidential_Strategy_2026.gdoc to Google Drive.
+User A opens the Share settings, navigates to advanced options, and checks the box "Disable options to download, print, and copy for commenters and viewers."
+User A shares the document with User B (Attacker) as a Viewer.
+User B logs in, navigates to the document link, and attempts to right-click, highlight text, or press Ctrl+C / Ctrl+P. Observe that the UI displays a warning and blocks all copy/print options.
+User B opens Chrome Developer Tools (F12) and navigates to the Console tab.
+To harvest the protected text directly from the rendered Canvas/DOM elements, User B executes the following JavaScript snippet in the console:
+
+// Select all rendered text paragraphs from the Drive Document viewer container
+const textNodes = document.querySelectorAll('.kix-paragraphrenderer');
+let extractedText = '';
+textNodes.forEach(node => {
+  extractedText += node.innerText + '\n';
+});
+console.log("%c Extracted Document Content:", "color: green; font-weight: bold;");
+console.log(extractedText);
+Observe that the console outputs the full, unredacted text of the restricted document in plain text, successfully bypassing the copy/download restriction.
+Impact:
+Viewers can silently extract complete text and formatting from files that the owner explicitly intended to protect against copy and download, undermining the document's confidentiality.

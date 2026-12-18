@@ -1,0 +1,24 @@
+Report Title: YouTube Premium Paywall Bypass: Enabling Background Audio Playback on Non-Premium Accounts via Browser Manipulation
+
+Target Product: YouTube (m.youtube.com / Android App)
+Vulnerability Type: Business Logic Flaw / Feature Bypass
+Severity: Low (Revenue Impact)
+
+Description:
+I have discovered a method to completely bypass the YouTube Premium subscription requirement for background audio playback on mobile devices. Background playback is an advertised paid feature that allows users to continue listening to videos while the app is minimized or the screen is locked.
+
+By manipulating the browser's User-Agent string and utilizing the system-level media notification controller, a non-paying user can force YouTube to continue playing audio in the background, effectively obtaining a paid service for free.
+
+Detailed Reproduction Steps:
+On an Android or iOS device, open the Google Chrome browser.
+Navigate to https://www.youtube.com. Ensure you are logged into a standard (non-Premium) Google account.
+Select any music video or long-form content.
+Click the three-dot menu in the browser and select "Desktop site".
+Once the desktop version of the page loads, click play on the video.
+Press the Home button on your device to minimize the browser. Observe that the audio initially stops.
+Swipe down to open the device's Notification Shade or Control Center.
+Locate the media playback card for Chrome. Observe that the video title is listed and a "Play" button is visible.
+Press the Play button in the notification area.
+Observe that the YouTube audio begins playing again while the browser remains minimized. You can now lock your screen or open other apps while the audio continues to play.
+Impact:
+This bypass allows any user to access one of the primary value propositions of the YouTube Premium subscription without payment. This results in direct revenue loss for Google and undermines the subscription model.

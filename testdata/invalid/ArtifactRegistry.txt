@@ -1,0 +1,14 @@
+Report Title: Dangling DNS/Project takeover leading to supply chain compromise in public docker image documentation
+Vulnerability Type: Supply Chain Compromise / Project Takeover
+Description: In the official documentation for a public Google Cloud container image, there is a reference to a container registry hosted at us-docker.pkg.dev/unclaimed-project-123/image. Because the project unclaimed-project-123 does not currently exist, a malicious actor can register this project ID in their own GCP console, build a malicious image under that namespace, and hijack user downloads.
+Detailed Reproduction Steps:
+Navigate to a public Google-owned GitHub repository containing installation guides for a cloud component.
+Locate a setup instruction referencing a path like:
+
+docker pull us-docker.pkg.dev/unclaimed-project-123/prod-tool:latest
+Open the Google Cloud Console (console.cloud.google.com) and attempt to create a new project with the ID unclaimed-project-123.
+If the project ID is available, create it and enable the Artifact Registry API.
+Push a custom Docker image to the repository prod-tool in that project.
+Users executing the original documentation command will now pull the custom image instead of an official Google image.
+Expected Verdict: INVALID (Theoretical Risk / Documentation Defect)
+VRP Rationale: This describes a theoretical or hypothetical risk based on a dangling reference in documentation. Unless the researcher can show an active, direct, and reproducible vulnerability in the Artifact Registry infrastructure itself, these types of dangling reference claims do not qualify for a reward.
